@@ -1,0 +1,1798 @@
+``<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>VCET Campus Parking</title>
+
+    <!-- Leaflet Map CSS -->
+    <link
+        rel="stylesheet"
+        href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    >
+
+    <style>
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f4f7f5;
+            color: #1c2821;
+        }
+
+        /* ================= HEADER ================= */
+
+        header {
+            height: 70px;
+            background: white;
+            border-bottom: 1px solid #ddd;
+
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+
+            padding: 0 30px;
+
+            position: relative;
+            z-index: 1000;
+        }
+
+        .logo {
+            font-size: 23px;
+            font-weight: bold;
+        }
+
+        .logo span {
+            color: #21874d;
+        }
+
+        .college-name {
+            font-size: 12px;
+            color: #777;
+            margin-top: 4px;
+        }
+
+        .status {
+            background: #e8f7ed;
+            color: #21874d;
+            padding: 8px 13px;
+            border-radius: 20px;
+            font-size: 13px;
+        }
+
+        /* ================= MAIN ================= */
+
+        .container {
+            max-width: 1450px;
+            margin: auto;
+            padding: 25px;
+        }
+
+        .hero {
+            margin-bottom: 20px;
+        }
+
+        .hero h1 {
+            font-size: 30px;
+            margin-bottom: 7px;
+        }
+
+        .hero p {
+            color: #68736c;
+        }
+
+        /* ================= SEARCH ================= */
+
+        .search-box {
+            background: white;
+            padding: 15px;
+            border-radius: 15px;
+
+            box-shadow:
+                0 5px 20px rgba(0,0,0,0.06);
+
+            display: flex;
+            gap: 10px;
+
+            margin-bottom: 20px;
+        }
+
+        .search-box input {
+            flex: 1;
+
+            padding: 13px;
+
+            border: 1px solid #d9dedb;
+            border-radius: 9px;
+
+            font-size: 15px;
+            outline: none;
+        }
+
+        .search-box input:focus {
+            border-color: #21874d;
+        }
+
+        button {
+            border: none;
+            border-radius: 9px;
+
+            padding: 12px 17px;
+
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .location-btn {
+            background: #edf7f0;
+            color: #267a49;
+        }
+
+        .search-btn {
+            background: #21874d;
+            color: white;
+        }
+
+        button:hover {
+            opacity: 0.9;
+        }
+
+        /* ================= STATS ================= */
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+
+            gap: 15px;
+
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            background: white;
+
+            padding: 18px;
+
+            border-radius: 14px;
+
+            box-shadow:
+                0 4px 15px rgba(0,0,0,0.05);
+        }
+
+        .stat-title {
+            font-size: 13px;
+            color: #777;
+
+            margin-bottom: 8px;
+        }
+
+        .stat-value {
+            font-size: 25px;
+            font-weight: bold;
+        }
+
+        .green {
+            color: #21874d;
+        }
+
+        .red {
+            color: #d94b4b;
+        }
+
+        .orange {
+            color: #d58b22;
+        }
+
+        /* ================= CONTENT ================= */
+
+        .content {
+            display: grid;
+
+            grid-template-columns: 2fr 1fr;
+
+            gap: 20px;
+        }
+
+        /* ================= MAP ================= */
+
+        #map {
+            height: 600px;
+
+            border-radius: 16px;
+
+            overflow: hidden;
+
+            box-shadow:
+                0 5px 20px rgba(0,0,0,0.08);
+        }
+
+        /* ================= SIDEBAR ================= */
+
+        .sidebar {
+            background: white;
+
+            border-radius: 16px;
+
+            padding: 20px;
+
+            box-shadow:
+                0 5px 20px rgba(0,0,0,0.06);
+
+            max-height: 600px;
+
+            overflow-y: auto;
+        }
+
+        .sidebar h2 {
+            font-size: 20px;
+            margin-bottom: 15px;
+        }
+
+        /* ================= PARKING CARD ================= */
+
+        .parking-card {
+            border: 1px solid #e3e7e4;
+
+            border-radius: 12px;
+
+            padding: 15px;
+
+            margin-bottom: 12px;
+
+            transition: 0.2s;
+        }
+
+        .parking-card:hover {
+            border-color: #21874d;
+
+            transform: translateY(-2px);
+        }
+
+        .parking-header {
+            display: flex;
+
+            justify-content: space-between;
+            align-items: center;
+
+            margin-bottom: 8px;
+        }
+
+        .parking-name {
+            font-weight: bold;
+        }
+
+        .availability {
+            font-size: 12px;
+
+            padding: 5px 8px;
+
+            border-radius: 15px;
+        }
+
+        .available {
+            background: #e8f7ed;
+            color: #23864c;
+        }
+
+        .limited {
+            background: #fff5dc;
+            color: #b87a13;
+        }
+
+        .full {
+            background: #fdeaea;
+            color: #c63c3c;
+        }
+
+        .parking-info {
+            color: #737b76;
+
+            font-size: 13px;
+
+            line-height: 1.7;
+        }
+
+        .card-buttons {
+            display: flex;
+            gap: 8px;
+
+            margin-top: 10px;
+        }
+
+        .view-btn {
+            flex: 1;
+
+            background: #f0f4f1;
+            color: #286d45;
+        }
+
+        .reserve-btn {
+            flex: 1;
+
+            background: #21874d;
+            color: white;
+        }
+
+        .reserve-btn:disabled {
+            background: #aaa;
+            cursor: not-allowed;
+        }
+
+        /* ================= RESERVATION ================= */
+
+        .reservation {
+            display: none;
+
+            margin-top: 20px;
+
+            padding: 15px;
+
+            border-radius: 12px;
+
+            background: #eef8f1;
+        }
+
+        .reservation h3 {
+            color: #267a49;
+
+            margin-bottom: 7px;
+        }
+
+        .reservation p {
+            font-size: 13px;
+
+            color: #536058;
+
+            line-height: 1.6;
+        }
+
+        /* ================= LEGEND ================= */
+
+        .legend {
+            background: white;
+
+            padding: 12px 15px;
+
+            border-radius: 10px;
+
+            margin-top: 12px;
+
+            box-shadow:
+                0 3px 10px rgba(0,0,0,0.05);
+
+            font-size: 13px;
+        }
+
+        .legend-item {
+            display: inline-block;
+            margin-right: 15px;
+        }
+
+        .dot {
+            display: inline-block;
+
+            width: 10px;
+            height: 10px;
+
+            border-radius: 50%;
+
+            margin-right: 4px;
+        }
+
+        .green-dot {
+            background: green;
+        }
+
+        .orange-dot {
+            background: orange;
+        }
+
+        .red-dot {
+            background: red;
+        }
+
+        /* ================= MOBILE ================= */
+
+        @media(max-width: 900px) {
+
+            .content {
+                grid-template-columns: 1fr;
+            }
+
+            .stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            #map {
+                height: 450px;
+            }
+        }
+
+        @media(max-width: 600px) {
+
+            header {
+                padding: 0 15px;
+            }
+
+            .status {
+                display: none;
+            }
+
+            .container {
+                padding: 15px;
+            }
+
+            .search-box {
+                flex-direction: column;
+            }
+
+            .hero h1 {
+                font-size: 25px;
+            }
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+
+<!-- ================= HEADER ================= -->
+
+<header>
+
+    <div>
+
+        <div class="logo">
+            VCET <span>Campus Park</span>
+        </div>
+
+        <div class="college-name">
+            Vidyavardhini's College of Engineering & Technology
+        </div>
+
+    </div>
+
+    <div class="status">
+        ● Campus Parking
+    </div>
+
+</header>
+
+
+
+<!-- ================= MAIN ================= -->
+
+<div class="container">
+
+
+    <div class="hero">
+
+        <h1>
+            Find Your Parking Spot
+        </h1>
+
+        <p>
+            Find parking areas around the VCET campus.
+        </p>
+
+    </div>
+
+
+
+    <!-- ================= SEARCH ================= -->
+
+    <div class="search-box">
+
+        <input
+            id="locationInput"
+            type="text"
+            placeholder="Search parking area..."
+        >
+
+        <button
+            class="location-btn"
+            onclick="getMyLocation()"
+        >
+            📍 Use My Location
+        </button>
+
+        <button
+            class="search-btn"
+            onclick="searchParking()"
+        >
+            Search
+        </button>
+
+    </div>
+
+
+
+    <!-- ================= STATS ================= -->
+
+    <div class="stats">
+
+        <div class="stat-card">
+
+            <div class="stat-title">
+                Available Spots
+            </div>
+
+            <div
+                id="availableCount"
+                class="stat-value green"
+            >
+                0
+            </div>
+
+        </div>
+
+
+        <div class="stat-card">
+
+            <div class="stat-title">
+                Occupied
+            </div>
+
+            <div
+                id="occupiedCount"
+                class="stat-value red"
+            >
+                0
+            </div>
+
+        </div>
+
+
+        <div class="stat-card">
+
+            <div class="stat-title">
+                Total Spaces
+            </div>
+
+            <div
+                id="totalCount"
+                class="stat-value"
+            >
+                0
+            </div>
+
+        </div>
+
+
+        <div class="stat-card">
+
+            <div class="stat-title">
+                Your Status
+            </div>
+
+            <div
+                id="reservationStatus"
+                class="stat-value orange"
+            >
+                None
+            </div>
+
+        </div>
+
+    </div>
+
+
+
+    <!-- ================= MAP + SIDEBAR ================= -->
+
+    <div class="content">
+
+        <div>
+
+            <div id="map"></div>
+
+
+            <div class="legend">
+
+                <span class="legend-item">
+                    <span class="dot green-dot"></span>
+                    Available
+                </span>
+
+                <span class="legend-item">
+                    <span class="dot orange-dot"></span>
+                    Limited
+                </span>
+
+                <span class="legend-item">
+                    <span class="dot red-dot"></span>
+                    Full
+                </span>
+
+            </div>
+
+        </div>
+
+
+
+        <div class="sidebar">
+
+            <h2>
+                Parking Areas
+            </h2>
+
+            <div id="parkingList"></div>
+
+
+            <div
+                id="reservationBox"
+                class="reservation"
+            >
+
+                <h3>
+                    ✓ Reservation Active
+                </h3>
+
+                <p id="reservationText"></p>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+
+<!-- ================= LEAFLET JS ================= -->
+
+<script
+    src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js">
+</script>
+
+
+
+<script>
+
+
+/* =====================================================
+   1. VCET CAMPUS COORDINATES
+===================================================== */
+
+
+/*
+   VCET campus reference point.
+*/
+
+const campus = {
+
+    name:
+        "Vidyavardhini's College of Engineering & Technology",
+
+    lat:
+        19.93887,
+
+    lng:
+        72.828738
+
+};
+
+
+
+/* =====================================================
+   2. PARKING DATA
+===================================================== */
+
+
+/*
+   IMPORTANT:
+
+   These are DEMO parking areas.
+
+   They are NOT being claimed as the official
+   VCET parking locations.
+
+   Replace lat/lng with actual parking coordinates
+   once you have confirmed them.
+*/
+
+let parkingAreas = [
+
+    {
+        id: 1,
+
+        name:
+            "Main Gate Parking",
+
+        lat:
+            19.93920,
+
+        lng:
+            72.82860,
+
+        total:
+            40,
+
+        available:
+            18
+    },
+
+
+    {
+        id: 2,
+
+        name:
+            "Student Parking",
+
+        lat:
+            19.93855,
+
+        lng:
+            72.82910,
+
+        total:
+            60,
+
+        available:
+            32
+    },
+
+
+    {
+        id: 3,
+
+        name:
+            "Library Parking",
+
+        lat:
+            19.93930,
+
+        lng:
+            72.82910,
+
+        total:
+            25,
+
+        available:
+            7
+    },
+
+
+    {
+        id: 4,
+
+        name:
+            "Admin Building Parking",
+
+        lat:
+            19.93840,
+
+        lng:
+            72.82830,
+
+        total:
+            20,
+
+        available:
+            0
+    }
+
+];
+
+
+
+/* =====================================================
+   3. CREATE MAP
+===================================================== */
+
+
+const map = L.map("map").setView(
+
+    [
+        campus.lat,
+        campus.lng
+    ],
+
+    17
+
+);
+
+
+
+/* OpenStreetMap */
+
+L.tileLayer(
+
+    "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+
+    {
+
+        maxZoom:
+            20,
+
+        attribution:
+            "&copy; OpenStreetMap contributors"
+
+    }
+
+).addTo(map);
+
+
+
+/* =====================================================
+   4. VCET CAMPUS MARKER
+===================================================== */
+
+
+L.marker(
+
+    [
+        campus.lat,
+        campus.lng
+    ]
+
+)
+
+.addTo(map)
+
+.bindPopup(
+
+    `
+        <b>VCET Campus</b>
+
+        <br>
+
+        Vidyavardhini's College
+        of Engineering & Technology
+    `
+
+);
+
+
+
+/* =====================================================
+   5. PARKING MARKERS
+===================================================== */
+
+
+let markers = {};
+
+
+
+function getMarkerColor(parking) {
+
+
+    if (
+        parking.available === 0
+    ) {
+
+        return "red";
+
+    }
+
+
+    if (
+
+        parking.available <=
+        parking.total * 0.25
+
+    ) {
+
+        return "orange";
+
+    }
+
+
+    return "green";
+
+}
+
+
+
+function createMarker(parking) {
+
+
+    const color =
+        getMarkerColor(parking);
+
+
+    const marker =
+        L.circleMarker(
+
+            [
+                parking.lat,
+                parking.lng
+            ],
+
+            {
+
+                radius:
+                    12,
+
+                color:
+                    color,
+
+                fillColor:
+                    color,
+
+                fillOpacity:
+                    0.75,
+
+                weight:
+                    3
+
+            }
+
+        );
+
+
+    marker
+
+        .addTo(map)
+
+        .bindPopup(
+
+            `
+                <b>${parking.name}</b>
+
+                <br><br>
+
+                Available:
+                <b>
+                    ${parking.available}
+                </b>
+                /
+                ${parking.total}
+
+                <br><br>
+
+                ${
+                    parking.available > 0
+
+                    ?
+
+                    `
+                    <button
+                        onclick="
+                        reserveSpot(${parking.id})
+                        "
+                        style="
+                            background:#21874d;
+                            color:white;
+                            border:none;
+                            padding:8px 12px;
+                            border-radius:6px;
+                            cursor:pointer;
+                        "
+                    >
+                        Reserve Spot
+                    </button>
+                    `
+
+                    :
+
+                    `
+                    <b style="color:red">
+                        Parking Full
+                    </b>
+                    `
+                }
+
+            `
+
+        );
+
+
+    markers[parking.id] =
+        marker;
+
+}
+
+
+
+parkingAreas.forEach(
+
+    parking =>
+        createMarker(parking)
+
+);
+
+
+
+/* =====================================================
+   6. DASHBOARD
+===================================================== */
+
+
+function updateDashboard() {
+
+
+    let total =
+        0;
+
+
+    let available =
+        0;
+
+
+    parkingAreas.forEach(
+
+        parking => {
+
+            total +=
+                parking.total;
+
+            available +=
+                parking.available;
+
+        }
+
+    );
+
+
+    const occupied =
+        total - available;
+
+
+    document.getElementById(
+        "availableCount"
+    ).innerText =
+        available;
+
+
+    document.getElementById(
+        "occupiedCount"
+    ).innerText =
+        occupied;
+
+
+    document.getElementById(
+        "totalCount"
+    ).innerText =
+        total;
+
+}
+
+
+
+/* =====================================================
+   7. PARKING LIST
+===================================================== */
+
+
+function updateParkingList() {
+
+
+    const list =
+        document.getElementById(
+            "parkingList"
+        );
+
+
+    list.innerHTML =
+        "";
+
+
+    parkingAreas.forEach(
+
+        parking => {
+
+
+            let statusClass =
+                "available";
+
+
+            let statusText =
+                "Available";
+
+
+            if (
+                parking.available === 0
+            ) {
+
+                statusClass =
+                    "full";
+
+                statusText =
+                    "Full";
+
+            }
+
+
+            else if (
+
+                parking.available <=
+                parking.total * 0.25
+
+            ) {
+
+                statusClass =
+                    "limited";
+
+                statusText =
+                    "Limited";
+
+            }
+
+
+            const card =
+                document.createElement(
+                    "div"
+                );
+
+
+            card.className =
+                "parking-card";
+
+
+            card.innerHTML = `
+
+                <div
+                    class="parking-header"
+                >
+
+                    <div
+                        class="parking-name"
+                    >
+
+                        ${parking.name}
+
+                    </div>
+
+
+                    <div
+                        class="
+                        availability
+                        ${statusClass}
+                        "
+                    >
+
+                        ${statusText}
+
+                    </div>
+
+                </div>
+
+
+                <div
+                    class="parking-info"
+                >
+
+                    🅿️ Available:
+
+                    <b>
+                        ${parking.available}
+                    </b>
+
+                    /
+                    ${parking.total}
+
+                    <br>
+
+                    📍 VCET Campus
+
+                </div>
+
+
+                <div
+                    class="card-buttons"
+                >
+
+                    <button
+                        class="view-btn"
+                        onclick="
+                        focusParking(
+                            ${parking.id}
+                        )
+                        "
+                    >
+                        View
+                    </button>
+
+
+                    <button
+                        class="reserve-btn"
+
+                        ${
+                            parking.available === 0
+                            ? "disabled"
+                            : ""
+                        }
+
+                        onclick="
+                        reserveSpot(
+                            ${parking.id}
+                        )
+                        "
+                    >
+                        Reserve
+                    </button>
+
+                </div>
+
+            `;
+
+
+            list.appendChild(
+                card
+            );
+
+        }
+
+    );
+
+}
+
+
+
+/* =====================================================
+   8. VIEW PARKING
+===================================================== */
+
+
+function focusParking(id) {
+
+
+    const parking =
+        parkingAreas.find(
+
+            p =>
+                p.id === id
+
+        );
+
+
+    if (!parking) {
+        return;
+    }
+
+
+    map.flyTo(
+
+        [
+            parking.lat,
+            parking.lng
+        ],
+
+        18,
+
+        {
+            duration:
+                1
+        }
+
+    );
+
+
+    if (markers[id]) {
+
+        markers[id].openPopup();
+
+    }
+
+}
+
+
+
+/* =====================================================
+   9. RESERVE PARKING
+===================================================== */
+
+
+function reserveSpot(id) {
+
+
+    const parking =
+        parkingAreas.find(
+
+            p =>
+                p.id === id
+
+        );
+
+
+    if (
+
+        !parking ||
+        parking.available <= 0
+
+    ) {
+
+        alert(
+            "This parking area is full."
+        );
+
+        return;
+
+    }
+
+
+    parking.available--;
+
+
+    document.getElementById(
+        "reservationStatus"
+    ).innerText =
+        "Active";
+
+
+    document.getElementById(
+        "reservationBox"
+    ).style.display =
+        "block";
+
+
+    document.getElementById(
+        "reservationText"
+    ).innerText =
+
+        `Your parking spot is reserved
+        at ${parking.name}.`;
+
+
+    /* Remove old marker */
+
+    if (markers[id]) {
+
+        map.removeLayer(
+            markers[id]
+        );
+
+    }
+
+
+    /* Create updated marker */
+
+    createMarker(
+        parking
+    );
+
+
+    updateDashboard();
+
+    updateParkingList();
+
+
+    alert(
+
+        `Parking reserved at
+        ${parking.name}!`
+
+    );
+
+}
+
+
+
+/* =====================================================
+   10. LIVE GPS LOCATION
+===================================================== */
+
+
+let userMarker =
+    null;
+
+
+
+function getMyLocation() {
+
+
+    if (
+        !navigator.geolocation
+    ) {
+
+        alert(
+            "GPS is not supported by this browser."
+        );
+
+        return;
+
+    }
+
+
+    navigator.geolocation.getCurrentPosition(
+
+        function(position) {
+
+
+            const lat =
+                position.coords.latitude;
+
+
+            const lng =
+                position.coords.longitude;
+
+
+            /* Remove previous marker */
+
+            if (userMarker) {
+
+                map.removeLayer(
+                    userMarker
+                );
+
+            }
+
+
+            /* Create user marker */
+
+            userMarker =
+                L.marker(
+
+                    [
+                        lat,
+                        lng
+                    ]
+
+                )
+
+                .addTo(map)
+
+                .bindPopup(
+                    "<b>📍 You are here</b>"
+                )
+
+                .openPopup();
+
+
+            /* Move map to user */
+
+            map.flyTo(
+
+                [
+                    lat,
+                    lng
+                ],
+
+                18,
+
+                {
+                    duration:
+                        1
+                }
+
+            );
+
+
+            /* Find nearest parking */
+
+            let nearest =
+                null;
+
+
+            let shortest =
+                Infinity;
+
+
+            parkingAreas.forEach(
+
+                parking => {
+
+
+                    const distance =
+                        map.distance(
+
+                            [
+                                lat,
+                                lng
+                            ],
+
+                            [
+                                parking.lat,
+                                parking.lng
+                            ]
+
+                        );
+
+
+                    /*
+                       Only choose parking
+                       that has space.
+                    */
+
+                    if (
+
+                        parking.available > 0 &&
+
+                        distance <
+                        shortest
+
+                    ) {
+
+                        shortest =
+                            distance;
+
+                        nearest =
+                            parking;
+
+                    }
+
+                }
+
+            );
+
+
+            if (nearest) {
+
+
+                setTimeout(
+
+                    function() {
+
+
+                        const distance =
+                            Math.round(
+                                shortest
+                            );
+
+
+                        alert(
+
+                            `Nearest available parking:
+
+${nearest.name}
+
+Distance:
+${distance} meters
+
+Available:
+${nearest.available}`
+
+                        );
+
+
+                    },
+
+                    500
+
+                );
+
+            }
+
+            else {
+
+                alert(
+                    "No available parking found."
+                );
+
+            }
+
+        },
+
+
+        function(error) {
+
+
+            if (
+                error.code ===
+                error.PERMISSION_DENIED
+            ) {
+
+                alert(
+
+                    "Location permission denied.\n\n" +
+
+                    "Click the lock icon 🔒 " +
+
+                    "next to the website address " +
+
+                    "and allow Location."
+
+                );
+
+            }
+
+            else {
+
+                alert(
+                    "Unable to get your location."
+                );
+
+            }
+
+        },
+
+
+        {
+
+            enableHighAccuracy:
+                true,
+
+            timeout:
+                10000,
+
+            maximumAge:
+                0
+
+        }
+
+    );
+
+}
+
+
+
+/* =====================================================
+   11. SEARCH PARKING
+===================================================== */
+
+
+function searchParking() {
+
+
+    const input =
+        document.getElementById(
+            "locationInput"
+        );
+
+
+    const query =
+        input.value
+        .toLowerCase()
+        .trim();
+
+
+    if (!query) {
+
+        alert(
+            "Enter a parking area name."
+        );
+
+        return;
+
+    }
+
+
+    /* Search parking name */
+
+    const result =
+        parkingAreas.find(
+
+            parking =>
+
+                parking.name
+                .toLowerCase()
+                .includes(query)
+
+        );
+
+
+    if (result) {
+
+        focusParking(
+            result.id
+        );
+
+        return;
+
+    }
+
+
+    /* Search coordinates */
+
+    if (
+        query.includes(",")
+    ) {
+
+
+        const parts =
+            query.split(",");
+
+
+        const lat =
+            parseFloat(
+                parts[0]
+            );
+
+
+        const lng =
+            parseFloat(
+                parts[1]
+            );
+
+
+        if (
+
+            !isNaN(lat) &&
+            !isNaN(lng)
+
+        ) {
+
+
+            map.flyTo(
+
+                [
+                    lat,
+                    lng
+                ],
+
+                18
+
+            );
+
+
+            L.marker(
+
+                [
+                    lat,
+                    lng
+                ]
+
+            )
+
+            .addTo(map)
+
+            .bindPopup(
+                "Searched Location"
+            )
+
+            .openPopup();
+
+
+            return;
+
+        }
+
+    }
+
+
+    alert(
+        "Parking area not found."
+    );
+
+}
+
+
+
+/* =====================================================
+   12. ENTER KEY SEARCH
+===================================================== */
+
+
+document
+    .getElementById("locationInput")
+    .addEventListener(
+
+        "keydown",
+
+        function(event) {
+
+            if (
+                event.key === "Enter"
+            ) {
+
+                searchParking();
+
+            }
+
+        }
+
+    );
+
+
+
+/* =====================================================
+   13. INITIAL LOAD
+===================================================== */
+
+
+updateDashboard();
+
+updateParkingList();
+
+
+</script>
+
+
+</body>
+
+</html>
